@@ -37,7 +37,7 @@ Draft report sections contain accuracy values, a 50-trial-per-gesture count, and
 - end-to-end latency measurement method; and
 - test conditions and device configuration.
 
-Development notes identify EOG/jaw signal crosstalk, electrode contact and placement, lead movement, and mains interference as limitations. Testing described in the project materials is primarily indoor and single-operator. No multi-user reliability or clinical-safety evidence is available.
+Development notes identify EOG/jaw signal crosstalk, electrode contact and placement, lead movement, and mains interference as limitations. The draft test description is indoor and primarily single-subject; the 50-trial count is explicitly marked for verification. Confirm participant count and conditions against the original logs before treating this as a formal evaluation. No multi-user reliability or clinical-safety evidence is available.
 
 ## Public-repository gap
 
