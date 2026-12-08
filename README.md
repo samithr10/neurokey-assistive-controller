@@ -40,7 +40,7 @@ The rover controller includes timed movement and a keyboard pause/stop control. 
 
 ## Validation and limits
 
-The prototype was demonstrated as a rover and home-load controller. It was tested indoors, primarily by one able-bodied operator. This does not establish clinical suitability, multi-user reliability, or safe operation of a powered wheelchair.
+The prototype was demonstrated as a rover and home-load controller. The draft test description in the project transcript is indoor and primarily single-subject; verify the participant count and conditions against original logs before treating it as a formal evaluation. This does not establish clinical suitability, multi-user reliability, or safe operation of a powered wheelchair.
 
 The Gemini project transcript contains draft accuracy and latency figures, but also marks trial counts and timing for verification. Those figures are not reported here as measured results. Publish quantitative results only after checking the original session logs and confirming the number of attempts, successful actions, missed actions, false activations, and timing method.
 
