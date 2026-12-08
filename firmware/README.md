@@ -1,19 +1,22 @@
-# Firmware and output integration status
+# Embedded output nodes
 
-No NeuroKey ESP32/ESP8266 relay or motor receiver firmware is currently verified in this repository.
+## Demonstrated configuration
 
-## What has been tested
+The completed NeuroKey demonstration described by the project team used:
 
-The laptop-side EMG pipeline sent UDP datagrams locally to port 4210. During that test the ESP32 receiver and relay were not powered or listening. This verifies only that the laptop code attempted a local UDP send; packet receipt, relay switching, and motor control have not been demonstrated. No sub-millisecond latency measurement was recorded.
+- an ESP8266 NodeMCU as the Wi-Fi controller for a small rover; and
+- an ESP32 relay node to switch a demonstration bulb.
 
-## Planned bench sequence
+The laptop-side controller sent local HTTP commands over Wi-Fi. Biosignal processing and gesture inference ran on the laptop; they did not run on either ESP board.
 
-1. Confirm the exact receiver board, motor-driver/relay module, input logic levels, supply ratings, and wiring from their labels and documentation.
-2. Implement and test a manual receiver command with the EMG detector disconnected.
-3. Use explicit, idempotent commands (for example `LIGHT_ON`, `LIGHT_OFF`, `STOP`) instead of `TOGGLE` for safety-relevant actions.
-4. Add sequence numbers or command IDs, stale-command rejection, a local timeout/watchdog, and a physical stop.
-5. Test with an LED or other safe low-voltage load; disconnect the motor driver during this stage.
-6. Test motors with wheels raised and short time-bounded commands, then test only an unoccupied small platform in a clear area.
-7. Connect the biosignal controller only after manual communications and fault behavior pass.
+## Repository status
 
-A Wi-Fi link is not itself a safety mechanism: the receiver must stop locally if packets become stale or the connection disappears. Do not use this academic prototype with a person's powered wheelchair.
+The current public repository does not yet contain the final integrated receiver sketches needed to reproduce the rover and relay demonstration. The existing laptop script and this status file describe earlier development stages. Do not treat the current repository snapshot as the complete embedded implementation.
+
+Before claiming a reproducible release, add the exact ESP8266 and ESP32 sketches, board and module details, wiring diagrams, and a test note that identifies which commands were physically verified.
+
+## Scope and safety
+
+This is an academic prototype. It controls a small rover and a demonstration relay load; it is not a wheelchair controller and must not be used with an occupied mobility device. The emergency-labelled controller mode is not a remote emergency-alert service.
+
+The relay demonstration involved a mains-powered bulb. Any reproduction must use correctly rated, enclosed hardware and qualified supervision. Do not infer electrical safety from successful wireless communication.

@@ -1,110 +1,65 @@
 # NeuroKey
 
-**NeuroKey** is a final-year engineering prototype exploring accessible control for people with severe motor impairments. Its planned input sequence is **SSVEP mode selection → EOG menu navigation → forearm EMG confirmation**. A laptop currently handles acquisition and processing; local Wi-Fi outputs for a small car and low-voltage home demonstrator are future integration stages.
+**Hands-free biosignal control for a small rover and a home-appliance demonstrator**
 
-This is a research prototype. It is not clinically validated and must not be used to control an occupied wheelchair or other safety-critical equipment.
+NeuroKey is a completed student prototype that uses eye-blink and muscle signals to control a small rover and a relay-switched light. It was presented at the college Project Expo 2026, where the team received first prize and a cash prize.
 
-## Current project status — 21 October 2026
+The prototype acquires electrooculography (EOG) from eye blinks and electromyography (EMG) from jaw and forearm muscles using an Upside Down Labs NPG Lite Beast Pack. A laptop processes the BLE signal stream in Python and sends commands over local Wi-Fi to an ESP8266 rover and an ESP32 relay node.
 
-### Demonstrated
+NeuroKey is a student research prototype, not a medical product. It does not decode scalp EEG or SSVEP, and it has not been validated for a powered wheelchair or use with people with disabilities.
 
-- NPG Lite Beast Pack firmware was flashed and connected over Bluetooth.
-- Signals were viewed in Chords Web and later acquired through the **ChordsPy BLE → LSL → laptop** route.
-- Forearm contraction changed the recorded EMG waveform. Releasing, moving a lead, ordinary arm movement, and touching electrode snaps can also produce large changes.
-- Rest and contraction recordings have been saved. One 22,500-sample laptop session contains nine paired rest/contraction trials.
-- A laptop detector has sent UDP datagrams in a local software test. The ESP32 receiver and relay were not powered or listening, so packet receipt and physical actuation are unverified. The published experimental code keeps UDP output off unless the operator explicitly enables it.
-- An OpenBCI-derived headset frame was 3D printed as an early mechanical prototype. It is retained as project history; the current roadmap does not depend on that frame.
+## How the system works
 
-### In progress
+1. Gel electrodes capture EOG and EMG signals through the NPG Lite Beast Pack.
+2. The board streams data over Bluetooth Low Energy. ChordsPy publishes the stream to Lab Streaming Layer (LSL) on the laptop.
+3. Python performs signal filtering and gesture detection on the laptop. The forehead channel uses a trained RBF-SVM classifier; the forearm channel uses a calibrated RMS and waveform-length gate. The controller also uses short analysis windows, hold-streak checks, and a pause control.
+4. The laptop sends local HTTP commands over Wi-Fi to the output devices.
+5. The ESP8266 rover responds to movement commands. The ESP32 relay node switches a 9 W demonstration bulb.
 
-- Repeat EMG trials with clear labels and separate recording sessions.
-- Replace cooldown-only repeat suppression with one-shot latch and quiet-release re-arming.
-- Quantify false activations during ordinary arm activity and lead movement.
-- Record EOG deliberately, then test EOG menu navigation.
-- Add a two-second EMG confirmation window after a menu option is focused.
+**The machine-learning inference runs on the laptop, not on the ESP boards.** The ESP boards handle the physical outputs.
 
-### Not yet demonstrated
+## Demonstrated controls
 
-- Reliable EOG classification or an EOG-controlled menu.
-- Scalp EEG validation or SSVEP selection.
-- The two-second command gate and emergency-stop arbitration.
-- ESP32 receipt, relay switching, home-load operation, or car movement.
-- End-to-end multimodal control.
+| Input | Rover mode | Home mode |
+|---|---|---|
+| Jaw clench | Switches the active mode | Switches the active mode |
+| Eye blink | Selects the next rover direction | Disabled |
+| Forearm clench | Starts or stops the rover | Toggles the relay-controlled bulb |
 
-## Planned interaction
+The rover controller includes timed movement and a keyboard pause/stop control. The software also has an emergency-labelled mode, but a remote emergency-alert service is not part of the demonstrated build.
 
-```text
-Look at a flickering target to select a mode (SSVEP — later stage)
-                         ↓
-Move eyes to navigate and focus an action (EOG — planned)
-                         ↓
-Focused action opens a 2-second confirmation window (planned)
-                         ↓
-Forearm contraction confirms; emergency-stop rule can override (EMG)
-                         ↓
-Laptop sends a bounded Wi-Fi command to a low-voltage demonstrator
-```
+## Hardware and software
 
-The modules will be tested separately and joined with a deterministic state machine. The laptop remains the signal-processing host for this prototype. Standalone processing on an embedded controller is a later research option, not a current claim.
+- **Biosignal acquisition:** NPG Lite Beast Pack and gel electrodes
+- **Signals:** eye-blink EOG, jaw EMG, and forearm surface EMG
+- **Streaming:** BLE, ChordsPy, and LSL
+- **Signal processing:** Python, NumPy, and SciPy; notch filtering for mains interference and band-pass filtering for the signal channels
+- **Gesture logic:** scikit-learn RBF-SVM for forehead gestures; calibrated RMS and waveform-length thresholds for forearm contractions
+- **Output devices:** ESP8266 NodeMCU rover with motor driver; ESP32 relay node and demonstration bulb
+- **Control link:** local Wi-Fi and HTTP
 
-## First results and limits
+## Validation and limits
 
-The 21 Chords Web files currently analyzed comprise 10 relaxed recordings and 11 fist-labelled recordings. An exploratory 20–150 Hz bandpass plus 50 Hz notch analysis produced a difference in RMS distributions, with substantial overlap. The time axis assumes 500 Hz and the sample-counter anomalies have not yet been fully resolved. These recordings are useful for choosing the next tests; they are not a validated event classifier.
+The prototype was demonstrated as a rover and home-load controller. The draft test description in the project transcript is indoor and primarily single-subject; verify the participant count and conditions against original logs before treating it as a formal evaluation. This does not establish clinical suitability, multi-user reliability, or safe operation of a powered wheelchair.
 
-![Exploratory RMS distribution for relaxed and fist-labelled recordings](results/emg_initial_analysis/rms_distribution.png)
+The Gemini project transcript contains draft accuracy and latency figures, but also marks trial counts and timing for verification. Those figures are not reported here as measured results. Publish quantitative results only after checking the original session logs and confirming the number of attempts, successful actions, missed actions, false activations, and timing method.
 
-A separate 21 October session contains 11,250 relaxed and 11,250 contraction-labelled samples arranged as nine paired trials. In that session, active RMS exceeded rest RMS in all nine pairs (ratios 1.83×–5.22×). This is a within-session signal check, not a false-trigger or cross-session accuracy result. See [results/README.md](results/README.md).
+Observed development challenges included signal crosstalk between forehead EOG and jaw EMG, electrode placement and contact changes, lead movement, and 50 Hz mains noise. The prototype should not be described as clinical-grade, artifact-proof, or ready for patient use.
 
-A development run reported **94.44% hold-out window accuracy** from a random 80/20 split of 50%-overlapping windows. It is not cross-validation and does not estimate new-session performance. Adjacent windows can be similar, and the current training/live window lengths differ. Treat the score as preliminary software feedback only.
+## Repository status
 
-False activations have occurred during lead movement and ordinary arm movement. No validated false-activation rate, sensitivity, specificity, user-level reliability, or physical output performance is available. Earlier claims of “zero false triggers,” “artifact-immune” operation, or measured sub-millisecond UDP latency are unsupported and should not be repeated.
+This documentation reflects the completed demonstration described by the project team. The current public repository still contains earlier EMG-development code and does not yet include the final integrated laptop controller and verified ESP8266/ESP32 receiver sketches needed to reproduce the full demonstration. Those source files and a final test summary should be added before describing this repository as a complete reproducible release.
 
-## Development order
-
-1. Verify clean, repeatable EMG acquisition and preserve labelled recordings.
-2. Compare a simple calibrated detector with the current SVM; validate using held-out sessions and artifact negatives.
-3. Implement and test one-shot latching and release-to-rearm.
-4. Record horizontal and vertical EOG and create a menu that can reject ambiguous input.
-5. Test manual Wi-Fi commands with the receiver and a safe low-voltage indicator/load, without biosignal control.
-6. Add the two-second EMG confirmation gate and test timeout, STOP, and connection-loss behavior.
-7. Validate scalp EEG with an eyes-open/eyes-closed alpha test; only then begin one-target and multi-target SSVEP/FBCCA experiments.
-8. Integrate the modalities and demonstrate scripted tasks on a stationary low-voltage home model and an unoccupied small car.
-
-The original handoff lists initial goals of ≥95% EMG event detection with ≤1 false confirmation per five minutes, ≥90% held-out EOG balanced accuracy, 75–80% four-target SSVEP accuracy with rejection, and ≥90% scripted integrated task completion. These are future evaluation targets, not measured results.
-
-## Repository map
-
-- `docs/` — current status, roadmap, and bring-up steps
-- `hardware/` — known inventory and items that still need label/rating verification
-- `software/` — laptop-side development pipeline and its limitations
-- `signal-processing/` — analysis notes and reproducible summary tools
-- `results/` — aggregate plots and measured trial summaries; raw physiological recordings are kept out of the public repo
-- `firmware/` — status of embedded output integration
+- `docs/` — project notes and status
+- `firmware/` — current firmware documentation
+- `hardware/` — hardware notes
+- `software/` — laptop-side signal-processing experiments
+- `signal-processing/` — analysis tools and notes
+- `results/` — aggregate analysis; raw physiological recordings are not included
 - `media/` — prototype and experiment photographs
-
-## Prototype photos
-
-| Printed OpenBCI-derived headset | Headset print preparation |
-|---|---|
-| ![Printed headset frame](media/openbci-derived-headset-physical-prototype.png) | ![Headset parts arranged in the slicer](media/openbci-derived-headset-print-bed.png) |
-
-| Ten20 conductive paste | Disposable gel electrodes |
-|---|---|
-| ![Ten20 electrode paste](media/ten20-conductive-paste.png) | ![Disposable snap gel electrodes](media/disposable-gel-electrodes.png) |
-
-| Forearm EMG electrode setup |
-|---|
-| ![Forearm electrode placement during recording](media/forearm-emg-electrode-setup.jpg) |
-
-The headset was printed as a mechanical study piece based on the [OpenBCI Ultracortex Mark IV](https://github.com/OpenBCI/Ultracortex/tree/master/Mark_IV). It is not currently required for the EMG/EOG work. The reported 94.44% development score is shown as text above, not as an accuracy graphic: it came from a random overlapping-window split and is not validated new-session performance.
 
 ## Credits
 
-- **OpenBCI Ultracortex Mark IV:** source design for the early printed headset frame, under the [GNU GPL v3.0](https://github.com/OpenBCI/Ultracortex/blob/master/LICENSE.md). The team does not claim the upstream geometry as original.
-- **Upside Down Labs:** NPG Lite Beast Pack, firmware and hardware documentation, and Chords tools. See [NPG Lite documentation](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html) and [Chords-Python](https://github.com/upsidedownlabs/Chords-Python).
-- **NeuroKey team:** project-specific data collection, analysis, control logic, system integration, and prototype work.
-
-## Team
-
-Samith R · Nithin Patel GB · Rajmohan RA · Suhas RM
-East Point College of Engineering and Technology, Bengaluru
+- **Upside Down Labs** for the NPG Lite hardware and Chords tools: [NPG Lite documentation](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html) and [Chords-Python](https://github.com/upsidedownlabs/Chords-Python).
+- **NeuroKey team:** Samith R, Nithin Patel GB, Rajmohan R A, and Suhas R M.
+- **Institution:** East Point College of Engineering and Technology, Bengaluru.

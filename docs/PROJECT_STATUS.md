@@ -1,53 +1,44 @@
 # NeuroKey project status
 
-**Updated:** 21 October 2026  
-**Project stage:** laptop-side EMG development; multimodal integration has not started.
+**Updated:** 8 December 2026  
+**Project stage:** completed student prototype, demonstrated at the college Project Expo 2026; the team reports receiving first prize and a cash prize.
 
-## Roadmap
+## Current system
 
-The current design handoff defines a modular controller:
+NeuroKey uses eye-blink EOG and jaw/forearm EMG signals acquired by an Upside Down Labs NPG Lite Beast Pack. BLE data is relayed through ChordsPy and LSL to a Python laptop application. The laptop filters the signals, classifies forehead gestures with an RBF-SVM, applies a calibrated RMS/waveform-length gate to forearm activity, and sends local Wi-Fi HTTP commands to:
 
-1. **SSVEP EEG** chooses a major mode such as Home, Mobility, Communication, or Alert.
-2. **EOG** moves focus through commands within the selected mode.
-3. **Forearm EMG** confirms the focused action. A deliberate EMG rule is also planned to request an emergency stop.
-4. **Laptop software** processes and logs the signals and sends a local Wi-Fi command.
-5. **Output nodes** operate a low-voltage model home and a small unoccupied car.
+- an ESP8266-controlled small rover; and
+- an ESP32 relay node switching a demonstration bulb.
 
-For the practical build order, EMG and EOG come first. SSVEP follows only after electrode placement, display timing, and a no-selection state have been tested. The earlier 3D-printed OpenBCI-derived headset is a historical mechanical prototype, not a dependency for the present EMG/EOG stage.
+The laptop performs inference. The ESP boards handle output control.
 
-A focused EOG menu option is planned to open a **2-second EMG confirmation window**. EMG confirmation must be ignored outside that window. Emergency-stop behavior should override the normal mode and command path. These rules are proposed, not implemented or validated.
+## Demonstrated interaction
 
-## Evidence completed
+- Jaw clench switches the active mode.
+- In rover mode, an eye blink selects the next direction; a forearm clench starts or stops movement.
+- In home mode, a forearm clench toggles the relay-controlled bulb.
+- The rover controller includes timed movement and a manual pause/stop control.
 
-- Beast Pack firmware flashed; connection to Chords Web over Bluetooth demonstrated.
-- Active acquisition route for laptop experiments: ChordsPy BLE bridge publishing to LSL.
-- Forearm contraction and rest recordings captured. A 21 October session contains 22,500 samples: 11,250 labelled rest and 11,250 labelled contraction across nine paired trials.
-- In that session, the filtered RMS was higher in the contraction segment than its paired rest segment in all nine trials; ratio range 1.83×–5.22×. This only shows signal change within one session.
-- Separate Chords Web recordings from 28 September have exploratory RMS plots and group summaries in `results/emg_initial_analysis/`.
-- Laptop detector locally dispatched UDP datagrams to port 4210. No powered/listening ESP32 receiver or relay was present in that test.
-- The OpenBCI-derived headset frame was printed; scalp EEG or SSVEP has not been demonstrated.
+The controller has an emergency-labelled mode, but the project transcript says an emergency alert service is not part of the current build. Do not describe NeuroKey as providing remote SOS or clinical emergency response.
 
-## Known problems and evidence limits
+## Scope
 
-- False activations have occurred during lead movement and ordinary arm movement.
-- A large electrode-snap touch is a contact artifact; it must not be labelled as intentional EMG.
-- The current detector has cooldown behavior but no verified one-shot latch or EOG command gate.
-- The current training code uses 250-sample windows while live inference uses 0.15-second windows. The reported 94.44% is from a random 80/20 overlapping-window split, not session-held-out validation.
-- Chords Web CSV counters show non-increment and wrap anomalies. The analysis timeline assumes nominal 500 Hz; timing and dropped-sample handling need verification.
-- No EOG, SSVEP, ESP32 receiver, physical relay, car, or home-load result is complete.
+The current prototype uses EOG and EMG. It does not use scalp EEG or SSVEP, and it does not decode thoughts. The output is a small rover and a demonstration light, not a powered wheelchair. The project has not been clinically evaluated and should not be used for patient mobility or other safety-critical control.
 
-## Next pass gates
+## Evidence and reporting
 
-| Gate | Evidence required | Status |
-|---|---|---|
-| EMG acquisition | Repeatable rest/action recordings across separate sessions and electrode reapplication | In progress |
-| EMG event logic | One event per sustained contraction; release required before re-arming; logged artifact negatives | Planned |
-| EOG navigation | Recorded left/right and vertical/blink classes; neutral and artifact rejection | Not started |
-| Context confirmation | Focused menu option opens a 2-second gate; EMG ignored outside it | Planned |
-| Output node | Manual, bounded Wi-Fi commands; STOP, timeout, and Wi-Fi-loss tests with a safe load | Not verified |
-| SSVEP | Verified EEG alpha, timed stimulus, one target, then multi-target decoding with NO_SELECTION | Not started |
-| Integrated demo | Modality-specific tests plus scripted end-to-end tasks on unoccupied low-voltage demonstrators | Not started |
+The project transcript records the team's report that the prototype was demonstrated at the college expo and won first prize plus a cash prize. It also includes live controller output and extensive development notes.
 
-## Reporting
+Draft report sections contain accuracy values, a 50-trial-per-gesture count, and latency estimates. The same transcript marks the trial count for verification and derives latency from the software pipeline rather than a confirmed end-to-end measurement. These figures are not treated as validated results here. Before publishing metrics, verify them against the original logs and record:
 
-Report methods, session boundaries, trial counts, test duration, false activations per minute, missed intended events, latency, and dropped/invalid samples. Keep measurements distinct from goals. Do not describe the prototype as patient-ready or suitable for a powered wheelchair.
+- attempts and successful actions for each gesture;
+- missed actions and false activations;
+- number of sessions and participants;
+- end-to-end latency measurement method; and
+- test conditions and device configuration.
+
+Development notes identify EOG/jaw signal crosstalk, electrode contact and placement, lead movement, and mains interference as limitations. The draft test description is indoor and primarily single-subject; the 50-trial count is explicitly marked for verification. Confirm participant count and conditions against the original logs before treating this as a formal evaluation. No multi-user reliability or clinical-safety evidence is available.
+
+## Public-repository gap
+
+The current public branch still contains earlier EMG-development code. It does not yet include the final integrated laptop controller and verified ESP8266/ESP32 receiver firmware needed to reproduce the demonstrated rover and relay actions. Add and review those source files, wiring information, and a verified test summary before treating this repository as a complete reproducible release.
